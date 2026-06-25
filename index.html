@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pana ng Karunungan: Kayarian at Salitang-Ugat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Cartoon Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', 'Fredoka', sans-serif;
+      background-color: #f0fdf4; /* Soft Mint Green */
+      overflow-x: hidden;
+    }
+    .cartoon-border {
+      border: 4px solid #334155;
+      box-shadow: 6px 6px 0px 0px #334155;
+    }
+    .cartoon-btn {
+      border: 3px solid #334155;
+      box-shadow: 4px 4px 0px 0px #334155;
+      transition: all 0.15s ease-in-out;
+    }
+    .cartoon-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px 0px #334155;
+    }
+    .cartoon-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    /* Avatar card selection style */
+    .avatar-card {
+      border: 3px solid #334155;
+      box-shadow: 4px 4px 0px 0px #334155;
+      transition: all 0.15s ease-in-out;
+      cursor: pointer;
+    }
+    .avatar-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px 0px #334155;
+    }
+    .avatar-card.selected {
+      background-color: #fef08a !important; /* Bright pastel yellow for selected */
+      border-color: #db2777;
+      box-shadow: 4px 4px 0px 0px #db2777;
+    }
+    /* Archery target bouncing animation */
+    @keyframes target-bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
+    }
+    .animated-target {
+      animation: target-bounce 3s ease-in-out infinite;
+    }
+    /* Arrow flight animation */
+    @keyframes fly-arrow {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--target-x), var(--target-y)) rotate(var(--target-angle)) scale(0.6);
+        opacity: 0.9;
+      }
+    }
+    .flying-arrow {
+      animation: fly-arrow 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+  <!-- Master Container with responsive auto-height and robust min-height -->
+  <div class="w-full max-w-5xl min-h-[640px] bg-[#e0f2fe] cartoon-border rounded-3xl overflow-hidden relative flex flex-col justify-between p-4 sm:p-6 bg-cover bg-center select-none" style="background-image: radial-gradient(circle at 50% 50%, #f0fdfa 0%, #e0f2fe 100%);">
+    
+    <!-- AUDIO SYNTHESIZER TOGGLE & CONTROLS -->
+    <div class="absolute top-4 right-4 z-50 flex items-center gap-2">
+      <button id="bgm-toggle" class="cartoon-btn bg-yellow-300 hover:bg-yellow-400 p-2.5 rounded-full flex items-center justify-center text-slate-800" title="Tugtog On/Off">
+        <!-- Speaker Icon -->
+        <svg id="music-on-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M12 18.75V5.25L7.75 9.5H4.5v5h3.25L12 18.75z"/></svg>
+        <svg id="music-off-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>
+      </button>
+    </div>
+
+    <!-- 1. START SCREEN (Name Registration, Avatar Selection & Welcome) -->
+    <div id="start-screen" class="flex-1 flex flex-col items-center justify-center text-center gap-4 py-4 z-10">
+      <div class="relative">
+        <span class="absolute -top-8 -left-12 text-4xl sm:text-5xl transform -rotate-12 select-none">🎯</span>
+        <span class="absolute -bottom-6 -right-12 text-4xl sm:text-5xl transform rotate-12 select-none">🏹</span>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight drop-shadow-sm px-4">
+          Pana ng Karunungan
+        </h1>
+        <p class="text-base sm:text-xl font-bold text-teal-700 mt-1 px-2">
+          Kayarian ng Salita at Salitang-Ugat (Grade 5)
+        </p>
+      </div>
+
+      <!-- Registration & Avatar Form -->
+      <div class="w-full max-w-2xl bg-white/80 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border-3 border-slate-700 shadow-sm flex flex-col gap-4">
+        
+        <!-- Name Input -->
+        <div class="w-full">
+          <label for="player-name" class="block text-slate-700 font-extrabold text-sm mb-1.5 text-left">1. ISULAT ANG IYONG PANGALAN:</label>
+          <input type="text" id="player-name" placeholder="Pangalan mo rito..." class="w-full px-4 py-2 rounded-xl border-3 border-slate-700 focus:outline-none focus:ring-4 focus:ring-teal-200 text-slate-800 text-base font-bold shadow-inner placeholder-slate-400 text-center" maxlength="25">
+        </div>
+
+        <!-- Avatar Selection -->
+        <div class="w-full">
+          <label class="block text-slate-700 font-extrabold text-sm mb-2 text-left">2. PUMILI NG IYONG AVATAR (Mag-aaral na Pilipino):</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="avatars-container">
+            
+            <!-- Pedro -->
+            <div onclick="selectAvatar('pedro')" id="avatar-pedro" class="avatar-card selected bg-cyan-100 rounded-xl p-3 flex flex-col items-center gap-1.5">
+              <span class="text-4xl">👦🏻</span>
+              <span class="font-black text-xs text-slate-700">Pedro</span>
+              <span class="text-[9px] bg-cyan-200 text-cyan-800 px-1.5 py-0.5 rounded-full font-bold">Katalinuhan</span>
+            </div>
+
+            <!-- Juan -->
+            <div onclick="selectAvatar('juan')" id="avatar-juan" class="avatar-card bg-emerald-100 rounded-xl p-3 flex flex-col items-center gap-1.5">
+              <span class="text-4xl">👦🏼</span>
+              <span class="font-black text-xs text-slate-700">Juan</span>
+              <span class="text-[9px] bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded-full font-bold">Kasisigan</span>
+            </div>
+
+            <!-- Iska -->
+            <div onclick="selectAvatar('iska')" id="avatar-iska" class="avatar-card bg-pink-100 rounded-xl p-3 flex flex-col items-center gap-1.5">
+              <span class="text-4xl">👧🏻</span>
+              <span class="font-black text-xs text-slate-700">Iska</span>
+              <span class="text-[9px] bg-pink-200 text-pink-800 px-1.5 py-0.5 rounded-full font-bold">Kasipagan</span>
+            </div>
+
+            <!-- Clara -->
+            <div onclick="selectAvatar('clara')" id="avatar-clara" class="avatar-card bg-amber-100 rounded-xl p-3 flex flex-col items-center gap-1.5">
+              <span class="text-4xl">👧🏼</span>
+              <span class="font-black text-xs text-slate-700">Clara</span>
+              <span class="text-[9px] bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded-full font-bold">Kahinayán</span>
+            </div>
+
+          </div>
+        </div>
+
+        <button id="start-btn" class="w-full bg-teal-400 hover:bg-teal-500 text-slate-800 font-extrabold text-lg py-3 rounded-2xl cartoon-btn tracking-wide transition-all">
+          Magsimula Nang Pamanà! 🏹
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. GAME SCREEN (Archery Range) -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col justify-between z-10 relative">
+      
+      <!-- Top Scoreboard & Info Bar -->
+      <div class="flex items-center justify-between gap-4 bg-white/80 backdrop-blur-sm p-3 rounded-2xl border-3 border-slate-700 shadow-sm mb-2">
+        <div class="flex items-center gap-2">
+          <!-- Dynamically swapped Avatar icon -->
+          <div id="display-avatar-badge" class="w-10 h-10 rounded-full bg-pink-300 border-2 border-slate-700 flex items-center justify-center text-2xl">👦🏻</div>
+          <div>
+            <div id="display-name" class="font-black text-slate-700 text-sm leading-tight">Manlalaro</div>
+            <div class="flex gap-1 items-center mt-0.5">
+              <span id="level-badge" class="bg-indigo-200 text-indigo-800 font-black text-[10px] px-1.5 py-0.5 rounded border border-slate-700">Tahak</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Levels Progression Map -->
+        <div class="hidden md:flex items-center gap-1.5">
+          <span class="text-xs font-black text-slate-500 mr-1">Antas:</span>
+          <div id="level-steps" class="flex gap-1">
+            <!-- Level bubbles populated via JS -->
+          </div>
+        </div>
+
+        <!-- Real-time Score -->
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <span class="block text-[10px] font-black text-slate-500 tracking-wider">PUNTOS</span>
+            <span id="display-score" class="text-2xl font-black text-teal-600">000</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[10px] font-black text-slate-500 tracking-wider">STREAK</span>
+            <span id="display-streak" class="text-2xl font-black text-pink-500">🔥 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Play Area (Split screen: Question Left, Targets Right) -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-2 relative">
+        
+        <!-- Left Side: Interactive Question Box & Animated Avatar Archer -->
+        <div class="lg:col-span-5 flex flex-col gap-3 justify-center">
+          
+          <!-- Question Box Wrapper -->
+          <div class="bg-amber-50 rounded-2xl border-3 border-slate-700 p-4 shadow-sm flex flex-col justify-between min-h-[150px] relative overflow-hidden">
+            <!-- Floating badge -->
+            <div class="absolute -top-1 -right-1 bg-yellow-300 text-slate-800 border-b-3 border-l-3 border-slate-700 px-3 py-1 text-xs font-black rounded-tr-xl rounded-bl-xl shadow-sm animate-pulse" id="question-number-badge">
+              Tanong #1
+            </div>
+
+            <div class="pt-2">
+              <p id="question-instruction" class="text-xs font-black text-teal-700 tracking-wide uppercase mb-1">Pumili ng tamang kayarian:</p>
+              <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+                Ano ang kayarian ng salitang <span class="underline decoration-4 decoration-pink-400 font-black text-pink-600">Masayang-masaya</span>?
+              </h2>
+            </div>
+
+            <!-- Hint/Context Box -->
+            <div id="question-context" class="mt-2 text-xs text-slate-500 bg-white/60 p-2 rounded-lg border border-dashed border-slate-300">
+              "Masayang-masaya ang pamilya Reyes dahil darating na ang kanilang kamag-anak."
+            </div>
+          </div>
+
+          <!-- Archer's Bow Widget showing Chosen Avatar -->
+          <div class="flex items-center justify-center gap-4 bg-teal-50 border-3 border-slate-700 rounded-2xl p-3 relative h-28">
+            <div class="absolute -top-3 left-4 bg-teal-400 border-2 border-slate-700 px-2.5 py-0.5 rounded-full text-[10px] font-black text-slate-800">
+              MANDIRIGMANG PINILI
+            </div>
+            
+            <!-- Avatar Face Visual -->
+            <div class="flex flex-col items-center text-center">
+              <span id="game-archer-avatar" class="text-5xl select-none filter drop-shadow">👦🏻</span>
+              <span id="game-archer-name" class="text-[11px] font-black text-slate-600 mt-1 uppercase">Pedro</span>
+            </div>
+
+            <div class="relative w-16 h-16 flex items-center justify-center">
+              <!-- Animated SVG Bow and Arrow -->
+              <svg id="bow-and-arrow-svg" class="w-14 h-14 transform -rotate-45 transition-transform duration-300" viewBox="0 0 100 100">
+                <!-- Bow String -->
+                <path d="M 30,10 Q 5,50 30,90" fill="none" stroke="#64748b" stroke-width="3"/>
+                <!-- Bow Body -->
+                <path d="M 30,10 Q 20,50 30,90" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+                <!-- Arrow -->
+                <g id="arrow-group" class="transition-transform duration-200">
+                  <line x1="15" y1="50" x2="80" y2="50" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                  <!-- Arrow tip -->
+                  <polygon points="80,45 92,50 80,55" fill="#14b8a6"/>
+                  <!-- Arrow fletching -->
+                  <path d="M 15,42 L 25,50 L 15,58" fill="#ec4899" stroke="#334155" stroke-width="1.5"/>
+                </g>
+              </svg>
+            </div>
+            
+            <p class="text-[11px] font-bold text-slate-500 max-w-[140px] leading-tight">
+              Pumana ng target! May <span id="display-attempts-left" class="text-pink-600 font-extrabold text-sm">3</span> na pagkakataon kada tanong.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Side: Interactive Archery Targets Range -->
+        <div class="lg:col-span-7 h-full flex flex-col justify-center gap-3 relative min-h-[220px]">
+          <!-- Main target grid with comfortable padding, highly visible -->
+          <div id="targets-grid" class="grid grid-cols-2 gap-3.5 relative">
+            <!-- Targets populated by JS -->
+          </div>
+
+          <!-- Absolute Floating Arrow Container for Shooting Animation -->
+          <div id="animation-viewport" class="absolute inset-0 pointer-events-none overflow-visible z-30">
+            <!-- Dynamic arrow will be appended here upon selection -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Interactive Instant Feedback & Hint Overlay (Dynamic, states change according to attempts left) -->
+      <div id="feedback-panel" class="hidden flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl border-3 border-slate-700 bg-white shadow-md animate-fade-in transition-all duration-300 mt-2">
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <div id="feedback-emoji" class="text-4xl animate-bounce">🎯</div>
+          <div>
+            <h4 id="feedback-title" class="text-base font-black text-slate-800">Tumpak!</h4>
+            <p id="feedback-message" class="text-xs sm:text-sm text-slate-600 font-bold max-w-xl leading-relaxed">
+              Mahusay! Ang salitang "masayang-masaya" ay inuulit sapagkat inulit ang buong salitang-ugat.
+            </p>
+          </div>
+        </div>
+        <!-- Decision action buttons inside feedback panel -->
+        <div class="flex gap-2 w-full sm:w-auto justify-end">
+          <button id="retry-question-btn" class="hidden cartoon-btn w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-slate-800 font-black px-6 py-3 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap text-sm">
+            🔄 Subukan Muli
+          </button>
+          <button id="next-question-btn" class="cartoon-btn w-full sm:w-auto bg-pink-400 hover:bg-pink-500 text-slate-800 font-black px-6 py-3 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap text-sm">
+            Susunod <span class="text-base">➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Status -->
+      <div class="flex items-center justify-between mt-3 text-xs text-slate-500 font-semibold px-1">
+        <span>May 12 kabuuang katanungan</span>
+        <span id="level-title-display">Antas 1: Baguhan</span>
+      </div>
+
+    </div>
+
+    <!-- 3. CERTIFICATE SCREEN -->
+    <div id="certificate-screen" class="hidden flex-1 flex flex-col items-center justify-center p-2 z-10 overflow-y-auto my-4">
+      
+      <!-- High Quality Certificate Container -->
+      <div id="printable-certificate" class="w-full max-w-2xl bg-white rounded-3xl p-6 border-[8px] border-double border-amber-600 shadow-2xl relative text-center flex flex-col justify-between gap-4">
+        
+        <!-- Decorative Vintage Corners -->
+        <div class="absolute top-2 left-2 text-xl text-amber-600">⚜️</div>
+        <div class="absolute top-2 right-2 text-xl text-amber-600">⚜️</div>
+        <div class="absolute bottom-2 left-2 text-xl text-amber-600">⚜️</div>
+        <div class="absolute bottom-2 right-2 text-xl text-amber-600">⚜️</div>
+
+        <!-- Seal/Medallion Background -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+          <svg class="w-80 h-80" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+          </svg>
+        </div>
+
+        <div>
+          <span class="text-3xl">🏆</span>
+          <h2 class="text-2xl font-black text-amber-800 tracking-wide mt-1 uppercase font-fredoka">Sertipiko ng Katibayan</h2>
+          <p class="text-[10px] text-slate-500 tracking-widest uppercase font-black">Ginawad para sa Natatanging Kahusayan</p>
+        </div>
+
+        <div class="my-2">
+          <!-- Avatar Icon inside Certificate -->
+          <div class="flex justify-center mb-1">
+            <span id="cert-avatar" class="text-5xl">👦🏻</span>
+          </div>
+          <p class="text-xs text-slate-600 italic">Ipinagkakaloob nang buong karangalan kay</p>
+          <h3 id="cert-recipient-name" class="text-2xl sm:text-3xl font-black text-teal-600 underline decoration-2 decoration-teal-300 py-1">
+            Juan Dela Cruz
+          </h3>
+          <p class="text-xs text-slate-600 max-w-lg mx-auto leading-relaxed mt-1">
+            Dahil sa matagumpay na pagtapos sa lahat ng antas ng interactive na laro na <span class="font-bold text-slate-800">"Pana ng Karunungan: Kayarian ng Salita at Salitang-Ugat"</span> para sa Grade 5 Filipino na may markang:
+          </p>
+        </div>
+
+        <!-- Grade Display & Score badge -->
+        <div class="flex items-center justify-center gap-6 my-1">
+          <div class="bg-amber-50 border-2 border-amber-600 px-4 py-2 rounded-xl text-center">
+            <span class="block text-[9px] font-black text-amber-700 tracking-wider">KABUUANG PUNTOS</span>
+            <span id="cert-score" class="text-2xl font-black text-amber-800">1,200</span>
+          </div>
+          
+          <!-- Cute Ribbons Stamp -->
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <div class="absolute w-11 h-11 bg-yellow-400 border-4 border-yellow-300 rounded-full rotate-45 flex items-center justify-center shadow-md">
+              <span class="text-white font-black text-[9px]">PANA</span>
+            </div>
+            <div class="absolute bottom-0 left-2.5 w-3.5 h-6 bg-red-500 transform rotate-12 -z-10 rounded-b"></div>
+            <div class="absolute bottom-0 right-2.5 w-3.5 h-6 bg-red-500 transform -rotate-12 -z-10 rounded-b"></div>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-600 px-4 py-2 rounded-xl text-center">
+            <span class="block text-[9px] font-black text-amber-700 tracking-wider">KAURIANG NATAMO</span>
+            <span id="cert-rank" class="text-sm font-black text-amber-800">Kampeon sa Pamanahán</span>
+          </div>
+        </div>
+
+        <!-- Signatures & Date stamp -->
+        <div class="flex justify-between items-end border-t-2 border-dashed border-amber-300 pt-3 text-left mt-2">
+          <div>
+            <p class="text-[9px] text-slate-400">PETSA NG PAGTAPOS</p>
+            <p id="cert-date" class="text-xs font-black text-slate-700">Hunyo 25, 2026</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[9px] text-slate-400">GABAY NA GURO</p>
+            <p class="text-xs font-black text-teal-600 italic">Binibining Gemini AI</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-4 mt-6">
+        <button id="restart-btn" class="cartoon-btn bg-teal-400 hover:bg-teal-500 text-slate-800 font-extrabold text-base py-3 px-6 rounded-2xl flex items-center gap-2">
+          🔄 Maglaro Muli
+        </button>
+        <button id="print-btn" class="cartoon-btn bg-pink-400 hover:bg-pink-500 text-slate-800 font-extrabold text-base py-3 px-6 rounded-2xl flex items-center gap-2">
+          🖨️ I-print / I-save
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- SCRIPTING (All elements, Web Audio Synthesizer, Mechanics) -->
+  <script>
+    // --- AVATARS CONFIGURATION ---
+    const AVATARS = {
+      pedro: { name: 'Pedro', emoji: '👦🏻', bg: 'bg-cyan-100', text: 'Katalinuhan' },
+      juan: { name: 'Juan', emoji: '👦🏼', bg: 'bg-emerald-100', text: 'Kasisigan' },
+      iska: { name: 'Iska', emoji: '👧🏻', bg: 'bg-pink-100', text: 'Kasipagan' },
+      clara: { name: 'Clara', emoji: '👧🏼', bg: 'bg-amber-100', text: 'Kahinayán' }
+    };
+    let selectedAvatarKey = 'pedro'; // Default selection
+
+    function selectAvatar(key) {
+      selectedAvatarKey = key;
+      // Visually update the start screen selections
+      Object.keys(AVATARS).forEach(k => {
+        const el = document.getElementById(`avatar-${k}`);
+        if (k === key) {
+          el.classList.add('selected');
+        } else {
+          el.classList.remove('selected');
+        }
+      });
+    }
+
+    // --- QUESTION BANK & EXPLANATIONS (Directly from Image content) ---
+    const QUESTIONS_BANK = [
+      // Part 1: Kayarian ng Salita (Q1-Q6)
+      {
+        id: 1,
+        type: "kayarian",
+        word: "Masayang-masaya",
+        sentence: "Masayang-masaya ang pamilya Reyes dahil darating na ang kanilang kamag-anak mula sa Estados Unidos.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 2, // Inuulit
+        hint: "Ito ay binubuo sa pamamagitan ng pag-uulit ng buong salitang-ugat (tulad ng 'masaya') na may gitling.",
+        explanation: "Ang 'Masayang-masaya' ay Inuulit sapagkat inuulit ang buong salitang-ugat na 'masaya' na may gitling upang magpahiwatig ng kasidhian.",
+        level: 1,
+        levelName: "Baguhan (Easy)"
+      },
+      {
+        id: 2,
+        type: "kayarian",
+        word: "ingat-yaman",
+        sentence: "Si Juan ang napiling ingat-yaman ng klase namin.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 3, // Tambalan
+        hint: "Pagsasama ito ng dalawang magkaibang salitang-ugat ('ingat' at 'yaman') para makalikha ng bagong kahulugan.",
+        explanation: "Ang 'ingat-yaman' ay Tambalan. Pinagsama ang dalawang magkaibang salitang-ugat ('ingat' at 'yaman') upang makabuo ng bagong kahulugan.",
+        level: 1,
+        levelName: "Baguhan (Easy)"
+      },
+      {
+        id: 3,
+        type: "kayarian",
+        word: "paputol-putol",
+        sentence: "Hindi ko masyadong naintindihan ang sinabi ng aking guro sa online dahil paputol-putol ang koneksiyon ng internet.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 2, // Inuulit
+        hint: "Tingnan ang bahaging 'putol-putol'. May bahagi ng salitang-ugat na inuulit dito.",
+        explanation: "Ang 'paputol-putol' ay Inuulit. Inulit ang bahagi ng salitang-ugat na 'putol' kasama ang panlaping 'pa-'.",
+        level: 2,
+        levelName: "Mandirigma (Medium)"
+      },
+      {
+        id: 4,
+        type: "kayarian",
+        word: "Sariwa",
+        sentence: "Sariwa ang hangin sa probinsiya kaya naman tuwing bakasyon kami ay umuuwi.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 0, // Payak
+        hint: "Ito ay binubuo lamang ng salitang-ugat mismo at walang kalakip na panlapi, gitling, o karagdagang salita.",
+        explanation: "Ang 'Sariwa' ay Payak sapagkat binubuo lamang ito ng salitang-ugat mismo at walang kalakip na panlapi o ibang salita.",
+        level: 2,
+        levelName: "Mandirigma (Medium)"
+      },
+      {
+        id: 5,
+        type: "kayarian",
+        word: "mahirap",
+        sentence: "Ang mamayang mahirap ay uunlad kung magpupursige at magsisipag sa pag-aaral.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 1, // Maylapi
+        hint: "Ang salitang-ugat nito ay 'hirap'. May idinagdag na unlaping 'ma-'.",
+        explanation: "Ang 'mahirap' ay Maylapi. Binubuo ito ng salitang-ugat na 'hirap' at ng unlaping 'ma-'.",
+        level: 2,
+        levelName: "Mandirigma (Medium)"
+      },
+      {
+        id: 6,
+        type: "kayarian",
+        word: "tubig-alat",
+        sentence: "Masarap lumangoy sa tubig-alat kapag tag-init.",
+        instruction: "Tukuyin kung ang salitang nakasalungguhit ay Payak, Maylapi, Inuulit, o Tambalan.",
+        options: ["Payak", "Maylapi", "Inuulit", "Tambalan"],
+        correctIndex: 3, // Tambalan
+        hint: "Pinagsama ang salitang 'tubig' at 'alat' sa tulong ng isang gitling upang makabuo ng bagong paglalarawan.",
+        explanation: "Ang 'tubig-alat' ay Tambalan sapagkat pinagsama ang 'tubig' at 'alat' upang ilarawan ang tubig sa dagat.",
+        level: 2,
+        levelName: "Mandirigma (Medium)"
+      },
+      // Part 2: Salitang-Ugat (Q7-Q12)
+      {
+        id: 7,
+        type: "ugat",
+        word: "makatao",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: makatao",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["tao", "maka", "katao", "taon"],
+        correctIndex: 0, // tao
+        hint: "Alisin ang unlaping 'maka-' upang mahanap ang pinakabaseng salita.",
+        explanation: "Ang salitang-ugat ng 'makatao' ay 'tao'. Ang 'maka-' ay unlapi lamang.",
+        level: 3,
+        levelName: "Eksperto (Hard)"
+      },
+      {
+        id: 8,
+        type: "ugat",
+        word: "kabayanihan",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: kabayanihan",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["kabayan", "bayani", "nihan", "kaba"],
+        correctIndex: 1, // bayani
+        hint: "Tukuyin ang isang taong may tapang at pagmamahal sa bayan. Alisin ang kabilaang panlaping 'ka-' at '-han'.",
+        explanation: "Ang salitang-ugat ng 'kabayanihan' ay 'bayani'. Kabitan ito ng kabilaang panlaping 'ka-' at '-han'.",
+        level: 3,
+        levelName: "Eksperto (Hard)"
+      },
+      {
+        id: 9,
+        type: "ugat",
+        word: "kabataan",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: kabataan",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["kabat", "taan", "bata", "kabataan"],
+        correctIndex: 2, // bata
+        hint: "Isipin ang salitang tumutukoy sa musmos o bata. Alisin ang panlaping 'ka-' at '-an'.",
+        explanation: "Ang salitang-ugat ng 'kabataan' ay 'bata'. Ang 'ka-' at '-an' ay mga panlapi nito.",
+        level: 3,
+        levelName: "Eksperto (Hard)"
+      },
+      {
+        id: 10,
+        type: "ugat",
+        word: "tandaan",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: tandaan",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["tanda", "daan", "tandaan", "tan"],
+        correctIndex: 0, // tanda
+        hint: "Ito ay tumutukoy sa marka o memorya, alisin ang hulaping '-an'.",
+        explanation: "Ang salitang-ugat ng 'tandaan' ay 'tanda'. Ang hulaping '-an' ay idinagdag sa dulo.",
+        level: 4,
+        levelName: "Kampeon (Expert)"
+      },
+      {
+        id: 11,
+        type: "ugat",
+        word: "pagsisikap",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: pagsisikap",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["pag", "isikap", "sikap", "pagsisikap"],
+        correctIndex: 2, // sikap
+        hint: "Tingnan ang salita na tumutukoy sa paggawa nang buong husay at tiyaga. Alisin ang panlapi at inulit na pantig.",
+        explanation: "Ang salitang-ugat ng 'pagsisikap' ay 'sikap'. Mayroon itong pag-uulit ng unang pantig at panlaping 'pag-'.",
+        level: 4,
+        levelName: "Kampeon (Expert)"
+      },
+      {
+        id: 12,
+        type: "ugat",
+        word: "Maganda",
+        sentence: "Tukuyin ang salitang-ugat ng salitang: Maganda",
+        instruction: "Piliin ang pinakatamang salitang-ugat mula sa mga target:",
+        options: ["mag", "ganda", "manda", "maganda"],
+        correctIndex: 1, // ganda
+        hint: "Tingnan ang panlaping 'ma-' at alisin ito upang makuha ang root word.",
+        explanation: "Ang salitang-ugat ng 'Maganda' ay 'ganda' na may unlaping 'ma-'.",
+        level: 4,
+        levelName: "Kampeon (Expert)"
+      }
+    ];
+
+    // --- GAME STATE VARIABLES ---
+    let playerName = "";
+    let currentQuestionIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let hasAnsweredCorrectly = false;
+    let currentAttemptsUsed = 0; // Tracks used attempts for the current question (Max 3)
+
+    // --- WEB AUDIO API SYNTHESIZER ---
+    let audioCtx = null;
+    let bgmNode = null;
+    let isMuted = true; // Start muted to adhere to browser autoplay policies
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Procedural sound effects using oscillators
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio();
+
+      const now = audioCtx.currentTime;
+      
+      if (type === 'shoot') {
+        // Quick upward sweep
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(800, now + 0.15);
+        
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } 
+      else if (type === 'hit') {
+        // Wooden thud
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+        
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } 
+      else if (type === 'correct') {
+        // Harmonious dual chime
+        [523.25, 659.25].forEach((freq, index) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + index * 0.05);
+          
+          gain.gain.setValueAtTime(0.1, now + index * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.05 + 0.3);
+          
+          osc.start(now + index * 0.05);
+          osc.stop(now + index * 0.05 + 0.3);
+        });
+      } 
+      else if (type === 'incorrect') {
+        // Warning low frequency tone
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+      else if (type === 'gameover') {
+        // Final sad buzzer
+        [220, 200].forEach((freq, index) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + index * 0.1);
+          
+          gain.gain.setValueAtTime(0.12, now + index * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + 0.18);
+          
+          osc.start(now + index * 0.1);
+          osc.stop(now + index * 0.1 + 0.18);
+        });
+      }
+    }
+
+    // Gentle looping procedural background music
+    function startBGM() {
+      if (isMuted) return;
+      initAudio();
+      if (bgmNode) return; 
+
+      let noteIndex = 0;
+      const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+      
+      const scheduleNextNote = () => {
+        if (isMuted || !bgmNode) return;
+        
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[noteIndex], now);
+        
+        gain.gain.setValueAtTime(0.02, now); 
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        
+        osc.start(now);
+        osc.stop(now + 0.8);
+        
+        noteIndex = (noteIndex + 1) % notes.length;
+        bgmNode = setTimeout(scheduleNextNote, 1200);
+      };
+
+      bgmNode = setTimeout(scheduleNextNote, 100);
+    }
+
+    function stopBGM() {
+      if (bgmNode) {
+        clearTimeout(bgmNode);
+        bgmNode = null;
+      }
+    }
+
+    // --- DOM SELECTORS ---
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const certificateScreen = document.getElementById('certificate-screen');
+    const bgmToggle = document.getElementById('bgm-toggle');
+    const musicOnIcon = document.getElementById('music-on-icon');
+    const musicOffIcon = document.getElementById('music-off-icon');
+    const startBtn = document.getElementById('start-btn');
+    const playerNameInput = document.getElementById('player-name');
+    const displayName = document.getElementById('display-name');
+    const displayScore = document.getElementById('display-score');
+    const displayStreak = document.getElementById('display-streak');
+    const levelBadge = document.getElementById('level-badge');
+    const levelStepsContainer = document.getElementById('level-steps');
+    const questionNumberBadge = document.getElementById('question-number-badge');
+    const questionText = document.getElementById('question-text');
+    const questionContext = document.getElementById('question-context');
+    const targetsGrid = document.getElementById('targets-grid');
+    const animationViewport = document.getElementById('animation-viewport');
+    
+    // Feedback overlay selectors
+    const feedbackPanel = document.getElementById('feedback-panel');
+    const feedbackEmoji = document.getElementById('feedback-emoji');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const retryQuestionBtn = document.getElementById('retry-question-btn');
+    const nextQuestionBtn = document.getElementById('next-question-btn');
+    const displayAttemptsLeft = document.getElementById('display-attempts-left');
+    
+    // Archer visual selectors
+    const gameArcherAvatar = document.getElementById('game-archer-avatar');
+    const gameArcherName = document.getElementById('game-archer-name');
+    const displayAvatarBadge = document.getElementById('display-avatar-badge');
+
+    const levelTitleDisplay = document.getElementById('level-title-display');
+    const bowSvg = document.getElementById('bow-and-arrow-svg');
+    const certRecipientName = document.getElementById('cert-recipient-name');
+    const certAvatar = document.getElementById('cert-avatar');
+    const certScore = document.getElementById('cert-score');
+    const certRank = document.getElementById('cert-rank');
+    const certDate = document.getElementById('cert-date');
+    const restartBtn = document.getElementById('restart-btn');
+    const printBtn = document.getElementById('print-btn');
+
+    // --- EVENT LISTENERS ---
+
+    // Sound toggle listener
+    bgmToggle.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted) {
+        musicOnIcon.classList.add('hidden');
+        musicOffIcon.classList.remove('hidden');
+        stopBGM();
+      } else {
+        musicOnIcon.classList.remove('hidden');
+        musicOffIcon.classList.add('hidden');
+        initAudio();
+        startBGM();
+      }
+    });
+
+    // Start game button trigger
+    startBtn.addEventListener('click', () => {
+      const nameVal = playerNameInput.value.trim();
+      if (!nameVal) {
+        alert("Pakiusap, ilagay ang iyong pangalan bago magsimula.");
+        return;
+      }
+      playerName = nameVal;
+      displayName.textContent = playerName;
+
+      // Setup dynamic avatar values based on selection
+      const chosen = AVATARS[selectedAvatarKey];
+      displayAvatarBadge.textContent = chosen.emoji;
+      gameArcherAvatar.textContent = chosen.emoji;
+      gameArcherName.textContent = chosen.name;
+      certAvatar.textContent = chosen.emoji;
+      
+      // Auto-initialize audio on user interaction
+      if (!isMuted) {
+        initAudio();
+        startBGM();
+      }
+      
+      transitionToGame();
+    });
+
+    // Enter key support for input name
+    playerNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startBtn.click();
+    });
+
+    // Next question transition button
+    nextQuestionBtn.addEventListener('click', () => {
+      currentQuestionIdx++;
+      if (currentQuestionIdx < QUESTIONS_BANK.length) {
+        loadQuestion(currentQuestionIdx);
+      } else {
+        showCertificate();
+      }
+    });
+
+    // Retry question attempt button trigger
+    retryQuestionBtn.addEventListener('click', () => {
+      // Re-enable target selection buttons that aren't already flagged incorrect
+      const allTargets = targetsGrid.querySelectorAll('button');
+      allTargets.forEach(btn => {
+        // If it wasn't selected as wrong previously, let the student click it
+        if (!btn.classList.contains('bg-red-100')) {
+          btn.disabled = false;
+        }
+      });
+      // Hide feedback overlay panel so player can aim again
+      feedbackPanel.classList.add('hidden');
+      // Reset bow arrow direction view
+      bowSvg.style.transform = 'rotate(-45deg)';
+    });
+
+    // Print/Save Certificate trigger
+    printBtn.addEventListener('click', () => {
+      window.print();
+    });
+
+    // Restart game trigger
+    restartBtn.addEventListener('click', () => {
+      currentQuestionIdx = 0;
+      score = 0;
+      streak = 0;
+      hasAnsweredCorrectly = false;
+      currentAttemptsUsed = 0;
+      displayScore.textContent = "000";
+      displayStreak.textContent = "🔥 0";
+      
+      certificateScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+
+    // --- RENDER & GAME LOGIC FUNCTIONS ---
+
+    function transitionToGame() {
+      startScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      buildLevelIndicators();
+      loadQuestion(0);
+    }
+
+    // Build the visual step progression map indicators
+    function buildLevelIndicators() {
+      levelStepsContainer.innerHTML = '';
+      for (let i = 0; i < QUESTIONS_BANK.length; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = `w-7 h-7 rounded-full border-2 border-slate-700 flex items-center justify-center font-bold text-xs transition-all duration-300 bg-white text-slate-400`;
+        bubble.textContent = i + 1;
+        bubble.id = `level-step-${i}`;
+        levelStepsContainer.appendChild(bubble);
+      }
+    }
+
+    // Update state tracker for the levels map
+    function updateLevelSteps(activeIdx) {
+      for (let i = 0; i < QUESTIONS_BANK.length; i++) {
+        const bubble = document.getElementById(`level-step-${i}`);
+        if (!bubble) continue;
+        
+        if (i < activeIdx) {
+          // Completed
+          bubble.className = `w-7 h-7 rounded-full border-2 border-slate-700 flex items-center justify-center font-bold text-xs bg-teal-400 text-slate-800 shadow-sm`;
+        } else if (i === activeIdx) {
+          // Current active
+          bubble.className = `w-7 h-7 rounded-full border-2 border-slate-700 flex items-center justify-center font-black text-xs bg-pink-400 text-slate-800 scale-110 shadow animate-pulse`;
+        } else {
+          // Pending
+          bubble.className = `w-7 h-7 rounded-full border-2 border-slate-700 flex items-center justify-center font-bold text-xs bg-white text-slate-400`;
+        }
+      }
+    }
+
+    // Load question page by index
+    function loadQuestion(idx) {
+      hasAnsweredCorrectly = false;
+      currentAttemptsUsed = 0; // Fresh 3 attempts (initial + 2 retries)
+      feedbackPanel.classList.add('hidden');
+      retryQuestionBtn.classList.add('hidden');
+      nextQuestionBtn.classList.remove('hidden');
+      
+      // Reset indicator text
+      displayAttemptsLeft.textContent = "3";
+      displayAttemptsLeft.className = "text-green-600 font-extrabold text-sm";
+
+      const q = QUESTIONS_BANK[idx];
+      updateLevelSteps(idx);
+
+      // Reset bow rotation
+      bowSvg.style.transform = 'rotate(-45deg)';
+
+      // UI Text replacements
+      questionNumberBadge.textContent = `Tanong #${idx + 1}`;
+      
+      if (q.type === 'kayarian') {
+        levelBadge.textContent = `Antas ${q.level}: Kayarian`;
+        levelBadge.className = "bg-indigo-200 text-indigo-800 font-black text-[10px] px-1.5 py-0.5 rounded border border-slate-700";
+        questionText.innerHTML = `Ano ang kayarian ng salitang <span class="underline decoration-4 decoration-pink-400 font-black text-pink-600">${q.word}</span>?`;
+        questionContext.classList.remove('hidden');
+        questionContext.innerHTML = `"${q.sentence}"`;
+      } else {
+        levelBadge.textContent = `Antas ${q.level}: Salitang-Ugat`;
+        levelBadge.className = "bg-orange-200 text-orange-800 font-black text-[10px] px-1.5 py-0.5 rounded border border-slate-700";
+        questionText.innerHTML = `Tukuyin ang salitang-ugat ng salitang: <span class="underline decoration-4 decoration-teal-400 font-black text-teal-600">${q.word}</span>`;
+        questionContext.classList.add('hidden');
+      }
+
+      levelTitleDisplay.textContent = `Antas ${q.level}: ${q.levelName}`;
+
+      // Populate Targets
+      targetsGrid.innerHTML = '';
+      
+      // Pastel color themes for targets to look very playful and bright
+      const targetColors = [
+        { outer: 'bg-emerald-300', ring: 'border-emerald-500', bg: 'bg-emerald-50' },
+        { outer: 'bg-indigo-300', ring: 'border-indigo-500', bg: 'bg-indigo-50' },
+        { outer: 'bg-amber-300', ring: 'border-amber-500', bg: 'bg-amber-50' },
+        { outer: 'bg-rose-300', ring: 'border-rose-500', bg: 'bg-rose-50' }
+      ];
+
+      q.options.forEach((option, optionIdx) => {
+        const theme = targetColors[optionIdx % targetColors.length];
+        
+        const targetBtn = document.createElement('button');
+        targetBtn.className = `animated-target select-none cursor-pointer cartoon-border ${theme.bg} rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center gap-1 sm:gap-2 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(51,65,85,1)] transition-all duration-200 text-slate-800 active:scale-95 disabled:pointer-events-none`;
+        targetBtn.disabled = false;
+        targetBtn.id = `target-${optionIdx}`;
+
+        // Inside layout of archery target option
+        targetBtn.innerHTML = `
+          <!-- Decorative SVG Target -->
+          <div class="relative w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-slate-700 flex items-center justify-center shadow-inner ${theme.outer}">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-3 border-slate-700 bg-white flex items-center justify-center">
+              <div class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-700 bg-red-400 flex items-center justify-center">
+                <span class="text-[9px] sm:text-[10px] font-black text-white">${String.fromCharCode(65 + optionIdx)}</span>
+              </div>
+            </div>
+          </div>
+          <!-- Option Label -->
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800 bg-white px-2 sm:px-3 py-1 rounded-full border-2 border-slate-700 w-full text-center tracking-wide truncate">
+            ${option}
+          </span>
+        `;
+
+        // Click handler triggers archery firing logic
+        targetBtn.addEventListener('click', (e) => {
+          if (hasAnsweredCorrectly || currentAttemptsUsed >= 3) return;
+          fireArrow(optionIdx, targetBtn);
+        });
+
+        targetsGrid.appendChild(targetBtn);
+      });
+    }
+
+    // Archery Shooting Mechanics
+    function fireArrow(selectedIdx, targetElement) {
+      playSound('shoot');
+
+      // Disable all target buttons during the flight animation
+      const allTargets = targetsGrid.querySelectorAll('button');
+      allTargets.forEach(btn => btn.disabled = true);
+
+      // Bow rotate simulation
+      const angleMap = [-60, -30, -50, -20]; // approximation mapping target grid layout coordinates
+      const finalAngle = angleMap[selectedIdx] || -45;
+      bowSvg.style.transform = `rotate(${finalAngle}deg)`;
+
+      // Creating arrow flight viewport projection coordinates
+      const bowRect = bowSvg.getBoundingClientRect();
+      const targetRect = targetElement.getBoundingClientRect();
+      const containerRect = document.getElementById('game-screen').getBoundingClientRect();
+
+      // Start coordinates
+      const startX = (bowRect.left + bowRect.width / 2) - containerRect.left;
+      const startY = (bowRect.top + bowRect.height / 2) - containerRect.top;
+
+      // Target Coordinates
+      const endX = (targetRect.left + targetRect.width / 2) - containerRect.left;
+      const endY = (targetRect.top + targetRect.height / 2) - containerRect.top;
+
+      const diffX = endX - startX;
+      const diffY = endY - startY;
+      const flightAngle = Math.atan2(diffY, diffX) * (180 / Math.PI);
+
+      // Render custom arrow inside the dynamic viewport container
+      const animatedArrow = document.createElement('div');
+      animatedArrow.className = 'absolute pointer-events-none z-50';
+      animatedArrow.style.left = `${startX}px`;
+      animatedArrow.style.top = `${startY}px`;
+      animatedArrow.style.setProperty('--target-x', `${diffX}px`);
+      animatedArrow.style.setProperty('--target-y', `${diffY}px`);
+      animatedArrow.style.setProperty('--target-angle', `${flightAngle}deg`);
+      
+      animatedArrow.innerHTML = `
+        <div class="flying-arrow origin-left w-14 h-2 flex items-center justify-between">
+          <div class="w-10 h-1 bg-slate-700"></div>
+          <div class="w-3 h-3 bg-red-500 rotate-45 transform -translate-x-1"></div>
+        </div>
+      `;
+
+      animationViewport.appendChild(animatedArrow);
+
+      // Once arrow arrives at target (0.6 seconds matching CSS keyframes duration)
+      setTimeout(() => {
+        playSound('hit');
+        animatedArrow.remove();
+        evaluateAttempt(selectedIdx);
+      }, 600);
+    }
+
+    // Evaluate current attempt with retry rules
+    function evaluateAttempt(selectedIdx) {
+      currentAttemptsUsed++;
+      const q = QUESTIONS_BANK[currentQuestionIdx];
+      const isCorrect = (selectedIdx === q.correctIndex);
+      const attemptsLeft = 3 - currentAttemptsUsed;
+
+      // Update remaining attempts text label in panel
+      displayAttemptsLeft.textContent = attemptsLeft;
+      if (attemptsLeft === 2) {
+        displayAttemptsLeft.className = "text-yellow-600 font-extrabold text-sm animate-bounce";
+      } else if (attemptsLeft === 1) {
+        displayAttemptsLeft.className = "text-red-600 font-extrabold text-sm animate-pulse";
+      } else {
+        displayAttemptsLeft.className = "text-slate-600 font-bold text-sm";
+      }
+
+      const selectedBtn = document.getElementById(`target-${selectedIdx}`);
+      const correctBtn = document.getElementById(`target-${q.correctIndex}`);
+
+      if (isCorrect) {
+        // SUCCESS STATE (Correctly answered)
+        hasAnsweredCorrectly = true;
+        playSound('correct');
+        selectedBtn.classList.remove('bg-emerald-50', 'bg-indigo-50', 'bg-amber-50', 'bg-rose-50');
+        selectedBtn.classList.add('bg-green-100', 'border-green-600', 'ring-4', 'ring-green-300');
+
+        // Score Calculation depending on attempt number
+        let pointsEarned = 100;
+        if (currentAttemptsUsed === 2) pointsEarned = 70;
+        if (currentAttemptsUsed === 3) pointsEarned = 40;
+
+        // Streak counting (only fully rewarded on first attempts)
+        if (currentAttemptsUsed === 1) {
+          streak++;
+          const streakBonus = Math.floor(streak / 3) * 50;
+          pointsEarned += streakBonus;
+        } else {
+          streak = 0; // Break streak if they needed retries
+        }
+
+        score += pointsEarned;
+        displayScore.textContent = String(score).padStart(3, '0');
+        displayStreak.textContent = `🔥 ${streak}`;
+
+        // Prepare correct feedback overlay
+        feedbackEmoji.textContent = "🎯";
+        feedbackTitle.textContent = currentAttemptsUsed === 1 ? "Tumpak sa Unang Subok!" : "Nakuha mo rin!";
+        feedbackTitle.className = "text-base font-black text-green-700";
+        feedbackMessage.innerHTML = `<span class="font-extrabold text-slate-800">+${pointsEarned} puntos!</span> ${q.explanation}`;
+        
+        // Hide retry action, make sure next button is active
+        retryQuestionBtn.classList.add('hidden');
+        nextQuestionBtn.classList.remove('hidden');
+        feedbackPanel.classList.remove('hidden');
+
+      } else {
+        // INCORRECT STATE
+        selectedBtn.classList.remove('bg-emerald-50', 'bg-indigo-50', 'bg-amber-50', 'bg-rose-50');
+        selectedBtn.classList.add('bg-red-100', 'border-red-600');
+
+        if (attemptsLeft > 0) {
+          // Player still has retry chances left
+          playSound('incorrect');
+          
+          feedbackEmoji.textContent = "💡";
+          feedbackTitle.textContent = `Mali ang napili! (May ${attemptsLeft} pang subok)`;
+          feedbackTitle.className = "text-base font-black text-amber-600";
+          feedbackMessage.innerHTML = `<span class="font-bold text-slate-800">Pahiwatig:</span> ${q.hint}`;
+
+          // Show retry and hide next button
+          retryQuestionBtn.classList.remove('hidden');
+          nextQuestionBtn.classList.add('hidden');
+          feedbackPanel.classList.remove('hidden');
+
+        } else {
+          // Ran out of attempts! Reveal answer
+          playSound('gameover');
+          streak = 0; // Reset streak completely
+          displayStreak.textContent = "🔥 0";
+
+          correctBtn.classList.remove('bg-emerald-50', 'bg-indigo-50', 'bg-amber-50', 'bg-rose-50');
+          correctBtn.classList.add('bg-green-100', 'border-green-500', 'border-dashed');
+
+          feedbackEmoji.textContent = "💥";
+          feedbackTitle.textContent = "Naubusan ng pagkakataon!";
+          feedbackTitle.className = "text-base font-black text-red-600";
+          feedbackMessage.innerHTML = `Ang tamang sagot ay <span class="font-extrabold text-teal-600">${q.options[q.correctIndex]}</span>.<br><span class="text-xs text-slate-500">${q.explanation}</span>`;
+
+          // Hide retry button, enable next button to advance
+          retryQuestionBtn.classList.add('hidden');
+          nextQuestionBtn.classList.remove('hidden');
+          feedbackPanel.classList.remove('hidden');
+        }
+      }
+    }
+
+    // Certificate Generator (Final Stage)
+    function showCertificate() {
+      gameScreen.classList.add('hidden');
+      certificateScreen.classList.remove('hidden');
+
+      certRecipientName.textContent = playerName;
+      certScore.textContent = Number(score).toLocaleString('en-US');
+
+      // Dynamic Title Badge based on Score achieved
+      let rankTitle = "Mag-aaral sa Filipino";
+      if (score >= 1200) {
+        rankTitle = "Henyong Busog sa Karunungan 👑";
+      } else if (score >= 900) {
+        rankTitle = "Ekspertong Mandirigma 🏹";
+      } else if (score >= 600) {
+        rankTitle = "Baguhang Tagapana 🎯";
+      } else {
+        rankTitle = "Tahak sa Pagsisikap 🌟";
+      }
+      certRank.textContent = rankTitle;
+
+      const today = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      certDate.textContent = today.toLocaleDateString('fil-PH', options);
+    }
+  </script>
+</body>
+</html>
